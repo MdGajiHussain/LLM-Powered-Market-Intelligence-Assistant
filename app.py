@@ -1,14 +1,25 @@
+import os
 import streamlit as st
 from dotenv import load_dotenv
+
+# Load local .env when running locally. On Streamlit Community Cloud,
+# copy values from st.secrets into the environment before importing modules
+# that read API keys during import.
+load_dotenv()
+for key in ("GEMINI_API_KEY", "TAVILY_API_KEY"):
+    if not os.getenv(key):
+        try:
+            secret_value = st.secrets.get(key)
+        except Exception:
+            secret_value = None
+        if secret_value:
+            os.environ[key] = str(secret_value)
+
 from config import validate_config
 from rag import build_vector_store, load_vector_store, answer_from_documents
 from agents import run_market_agent
 from web_search import search_web
 from utils import save_uploaded_files
-from agents import run_market_agent
-
-
-load_dotenv()
 st.set_page_config(page_title="LLM Market Agent", page_icon="📊", layout="wide")
 st.title("📊 LLM Market Agent – Gemini Advanced")
 st.caption("Gemini + LangChain + LangGraph + RAG + FAISS + Tavily")
